@@ -1,4 +1,4 @@
-package com.example.task_goat_app
+package com.taskgoat.app
 
 import io.flutter.embedding.android.FlutterActivity
 
