@@ -15,3 +15,20 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+# Task Goat
+
+Task Goat is a local-first Flutter task app.
+
+## Features
+
+- Create, edit, complete, and delete tasks
+- Persist tasks in SQLite
+- Enable or disable a daily local reminder at 9:00 AM
+- Completed tasks remain in the list with strikethrough styling
+
+## Reminder behavior
+
+The reminder is a local notification scheduled with the device's local time zone.
+The Android release has not requested exact-alarm permission; delivery may be
+adjusted by the device. Notification permission is requested only when the daily
+reminder is enabled.

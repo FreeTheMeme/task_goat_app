@@ -1,30 +1,54 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-import 'package:task_goat_app/main.dart';
+import 'package:task_goat_app/models/task.dart';
+import 'package:task_goat_app/screens/task_form_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('Task model serializes and validates', () {
+    final now = DateTime(2026, 1, 2, 9);
+    final task = Task(
+      id: 7,
+      title: 'Review tasks',
+      description: 'Plan tomorrow',
+      isCompleted: true,
+      createdAt: now,
+      updatedAt: now,
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(task.isValid, isTrue);
+    expect(Task.fromMap(task.toMap()).title, 'Review tasks');
+    expect(Task(title: '  ', createdAt: now, updatedAt: now).isValid, isFalse);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('Task form requires a title', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: TaskFormScreen()));
+
+    await tester.tap(find.byKey(const Key('saveTaskButton')));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Enter a task title'), findsOneWidget);
+  });
+
+  testWidgets('Task form pre-fills an existing task', (tester) async {
+    final now = DateTime(2026, 1, 2, 9);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TaskFormScreen(
+          task: Task(
+            id: 1,
+            title: 'Existing task',
+            description: 'Existing description',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Existing task'), findsOneWidget);
+    expect(find.text('Existing description'), findsOneWidget);
+    expect(find.text('Update'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
   });
 }
